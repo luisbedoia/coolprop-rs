@@ -175,14 +175,6 @@ impl AbstractStateHandle {
     fn update(&self, in1: Input, in2: Input) -> Result<(), PropsError> {
         let (pair_name, v1, v2) = resolve_pair(in1, in2)?;
         let pair = input_pair_index(pair_name)?;
-        // A previous flash can leave a phase behind that misleads the next
-        // one: after a density–quality flash, every pressure–temperature
-        // flash of the session fails ("Bad phase to solver_rho_Tp_SRK").
-        // Each update starts with no phase assumed.
-        call(|err, msg, len| {
-            // SAFETY: `self.handle` is live; `call` provides the out-parameters.
-            unsafe { coolprop_sys::AbstractState_unspecify_phase(self.handle, err, msg, len) }
-        })?;
         call(|err, msg, len| {
             // SAFETY: `self.handle` is live; `call` provides the out-parameters.
             unsafe { coolprop_sys::AbstractState_update(self.handle, pair, v1, v2, err, msg, len) }

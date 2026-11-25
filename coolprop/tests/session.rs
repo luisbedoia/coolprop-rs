@@ -1,7 +1,10 @@
 //! A `Fluid` session never fails, nor gives other values, because of what
-//! was solved before with it. CoolProp's `AbstractState` kept the phase of
-//! its last flash, which made later pressure–temperature flashes fail or,
-//! worse, silently land on wrong roots.
+//! was solved before with it. Before CoolProp 8.1, an `AbstractState` kept
+//! the phase imposed by its last density–, enthalpy– or entropy–quality
+//! flash, which made later pressure–temperature flashes fail or, worse,
+//! silently land on wrong roots (CoolProp #3468, fixed by #3493). We relied
+//! on clearing the phase before each update; this test now guards the
+//! upstream fix on every CoolProp upgrade.
 
 use coolprop::schema;
 use coolprop::{Fluid, Input, InputKind, State, Variant};

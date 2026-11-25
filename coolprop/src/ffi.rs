@@ -20,7 +20,7 @@ fn coolprop_lock() -> MutexGuard<'static, ()> {
     LOCK.lock().unwrap_or_else(|p| p.into_inner())
 }
 
-/// CoolProp version string (e.g. `"8.0.0"`).
+/// CoolProp version string (e.g. `"8.1.0"`).
 pub fn version() -> String {
     let _guard = coolprop_lock();
     get_global_param_string("version", 256).unwrap_or_else(|| String::from("unknown"))

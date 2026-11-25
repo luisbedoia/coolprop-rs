@@ -28,7 +28,6 @@ pub(crate) struct BuildEnv {
     pub(crate) target_env: String,
     pub(crate) manifest_dir: PathBuf,
     pub(crate) out_dir: PathBuf,
-    pub(crate) install_root: PathBuf,
     pub(crate) overrides_dir: PathBuf,
     /// Fluid stems to bake in: `COOLPROP_FLUIDS` env override, else
     /// [`fluids::CURATED_FLUIDS`].
@@ -43,7 +42,6 @@ impl BuildEnv {
         let target_env = env::var("CARGO_CFG_TARGET_ENV").unwrap_or_default();
         let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
         let out_dir = PathBuf::from(env::var("OUT_DIR").unwrap());
-        let install_root = out_dir.join("coolprop-install");
         let overrides_dir = out_dir.join("include_overrides");
         let fluids = fluids::resolve_fluids();
         Self {
@@ -52,7 +50,6 @@ impl BuildEnv {
             target_env,
             manifest_dir,
             out_dir,
-            install_root,
             overrides_dir,
             fluids,
         }

@@ -59,7 +59,7 @@ export interface Fluid {
 
 /** What both the synchronous and the worker APIs know without solving. */
 export interface CoolPropInfo {
-  /** Underlying CoolProp version, e.g. "8.0.0". */
+  /** Underlying CoolProp version, e.g. "8.1.0". */
   version(): string;
   /** Every curated fluid. */
   catalog(): readonly FluidData[];

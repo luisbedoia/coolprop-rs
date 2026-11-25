@@ -22,10 +22,6 @@ fn run_cmake(env: &BuildEnv) -> PathBuf {
         // non-x86 targets (aarch64 Linux) rejects; the target decides.
         .define("FORCE_BITNESS_NATIVE", "ON")
         .define(
-            "COOLPROP_INSTALL_PREFIX",
-            env.install_root.to_string_lossy().as_ref(),
-        )
-        .define(
             "OVERRIDES_DIR",
             env.overrides_dir.to_string_lossy().as_ref(),
         )
@@ -36,7 +32,12 @@ fn run_cmake(env: &BuildEnv) -> PathBuf {
         // SVDSBTL backends, so the linker drops them (~430 KB of wasm). We
         // only use HEOS.
         .cxxflag("-DNO_TABULAR_BACKENDS")
-        .profile("Release");
+        .profile("Release")
+        // Build the static library target only. Nested in our wrapper
+        // project, CoolProp (since 8.1) declares no install rules by
+        // default, so the cmake crate's default `install` target is absent;
+        // the archive is taken from the build tree instead.
+        .build_target("CoolProp");
 
     if env.is_emscripten {
         apply_emscripten_config(&mut cfg);
@@ -77,10 +78,10 @@ fn apply_emscripten_config(cfg: &mut cmake::Config) {
         .define("CMAKE_C_FLAGS_RELEASE", &flags);
 }
 
-/// The CoolProp archive this build produced. The build tree keeps archives
-/// from earlier builds (CoolProp installs into a directory named after the
-/// compiler and bitness), so pick the most recently written one rather than
-/// whichever a directory walk happens to reach first.
+/// The CoolProp archive this build produced. `OUT_DIR` can keep archives
+/// from earlier builds (older CoolProp installed into a directory named
+/// after the compiler and bitness), so pick the most recently written one
+/// rather than whichever a directory walk happens to reach first.
 fn locate_static_lib(dst: &Path, env: &BuildEnv) -> PathBuf {
     // Only MSVC names static libraries `*.lib`; MinGW and Unix use `lib*.a`.
     let libname = if env.target_env == "msvc" {
@@ -90,17 +91,13 @@ fn locate_static_lib(dst: &Path, env: &BuildEnv) -> PathBuf {
     };
     let mut found = Vec::new();
     find_files(dst, libname, &mut found);
-    if !env.install_root.starts_with(dst) {
-        find_files(&env.install_root, libname, &mut found);
-    }
     found
         .into_iter()
         .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok())
         .unwrap_or_else(|| {
             panic!(
-                "{libname} not produced by CMake build under {} or {}",
-                dst.display(),
-                env.install_root.display()
+                "{libname} not produced by CMake build under {}",
+                dst.display()
             )
         })
 }
